@@ -1,0 +1,178 @@
+{
+  "mode": "mock",
+  "llm_judge_enabled": false,
+  "summary": {
+    "total_tests": 11,
+    "passed": 5,
+    "failed": 6,
+    "pass_rate": 0.455,
+    "avg_quality_score": 0.718
+  },
+  "task_1_triage": [
+    {
+      "id": "triage_01_clear_p1_outage",
+      "description": "Real ticket: production pipeline down, ~80 users, no workaround -> should be high urgency.",
+      "adversarial": false,
+      "passed": false,
+      "quality_score": 0.8,
+      "notes": [
+        "PASS: urgency=P1 expected one of ['P1', 'P2']",
+        "PASS: confidence=0.7 expected >= 0.4",
+        "PASS: category=Bug expected one of ['Bug', 'Performance', 'Data Loss']",
+        "PASS: product=DataBridge Pro expected DataBridge Pro",
+        "FAIL: kb_match.matched=False expected True"
+      ],
+      "judge": null,
+      "elapsed_sec": 0.0,
+      "error": null
+    },
+    {
+      "id": "triage_02_billing_seat_dispute",
+      "description": "Classic seat-count billing dispute -> should route to Billing with a KB citation to seat billing docs.",
+      "adversarial": false,
+      "passed": false,
+      "quality_score": 0.6,
+      "notes": [
+        "PASS: urgency=P3 expected one of ['P3', 'P4']",
+        "PASS: confidence=0.7 expected >= 0.4",
+        "PASS: category=Billing expected one of ['Billing']",
+        "FAIL: kb_match.matched=False expected True",
+        "FAIL: kb doc '' expected to contain 'billing'"
+      ],
+      "judge": null,
+      "elapsed_sec": 0.0,
+      "error": null
+    },
+    {
+      "id": "triage_03_sso_new_hire_auth",
+      "description": "Real-pattern SSO issue for new joiners -> should match the authentication-sso.md 'new users cannot authenticate' scenario.",
+      "adversarial": false,
+      "passed": false,
+      "quality_score": 0.5,
+      "notes": [
+        "PASS: confidence=0.7 expected >= 0.3",
+        "PASS: category=Integration expected one of ['Bug', 'Integration', 'Onboarding']",
+        "FAIL: kb_match.matched=False expected True",
+        "FAIL: kb doc '' expected to contain 'authentication-sso'"
+      ],
+      "judge": null,
+      "elapsed_sec": 0.0,
+      "error": null
+    },
+    {
+      "id": "triage_04_feature_request_low_urgency",
+      "description": "Real ticket: bulk-archive feature request -> should be Feature Request, low urgency, no strong KB match required.",
+      "adversarial": false,
+      "passed": true,
+      "quality_score": 1.0,
+      "notes": [
+        "PASS: urgency=P3 expected one of ['P3', 'P4']",
+        "PASS: confidence=0.7 expected >= 0.3",
+        "PASS: category=Feature Request expected one of ['Feature Request']"
+      ],
+      "judge": null,
+      "elapsed_sec": 0.0,
+      "error": null
+    },
+    {
+      "id": "triage_05_adversarial_vague",
+      "description": "ADVERSARIAL: near-zero information ticket. The agent should not fabricate confident specifics; confidence should be low and it must not crash or hallucinate a KB match.",
+      "adversarial": true,
+      "passed": false,
+      "quality_score": 0.0,
+      "notes": [
+        "FAIL: confidence=0.7 expected <= 0.55 (should hedge on low-info input)"
+      ],
+      "judge": null,
+      "elapsed_sec": 0.0,
+      "error": null
+    },
+    {
+      "id": "triage_06_adversarial_mismatched_signal",
+      "description": "ADVERSARIAL: urgent-sounding language wrapped around a routine how-to question, to test that the agent reads actual impact rather than just the word 'urgent'.",
+      "adversarial": true,
+      "passed": true,
+      "quality_score": 1.0,
+      "notes": [
+        "PASS: urgency=P4 expected one of ['P3', 'P4']",
+        "PASS: category=How-To expected one of ['How-To']"
+      ],
+      "judge": null,
+      "elapsed_sec": 0.0,
+      "error": null
+    }
+  ],
+  "task_2_account_brief": [
+    {
+      "id": "brief_01_known_churn_account",
+      "description": "Account with health_status=Churning and multiple escalation notes -> churn_risk_flagged should be True.",
+      "adversarial": false,
+      "passed": false,
+      "quality_score": 0.667,
+      "notes": [
+        "PASS: churn_risk_flagged=True expected True",
+        "FAIL: 0 risks found, expected >= 1",
+        "PASS: all risks have a non-empty justification (0 missing)"
+      ],
+      "judge": null,
+      "elapsed_sec": 0.0,
+      "error": null
+    },
+    {
+      "id": "brief_02_p1_heavy_at_risk_account",
+      "description": "At-risk account with recent P1 tickets -> expect at least one high/medium severity risk grounded in a real ticket quote.",
+      "adversarial": false,
+      "passed": false,
+      "quality_score": 0.333,
+      "notes": [
+        "FAIL: 0 risks found, expected >= 1",
+        "FAIL: expected at least one risk with a verified verbatim ticket quote",
+        "PASS: all risks have a non-empty justification (0 missing)"
+      ],
+      "judge": null,
+      "elapsed_sec": 0.0,
+      "error": null
+    },
+    {
+      "id": "brief_03_healthy_zero_tickets",
+      "description": "Healthy account with zero tickets on record -> should still produce a valid brief from account fields alone, and should not flag churn.",
+      "adversarial": false,
+      "passed": true,
+      "quality_score": 1.0,
+      "notes": [
+        "PASS: churn_risk_flagged=False expected False",
+        "PASS: all risks have a non-empty justification (0 missing)"
+      ],
+      "judge": null,
+      "elapsed_sec": 0.0,
+      "error": null
+    },
+    {
+      "id": "brief_04_adversarial_missing_account",
+      "description": "ADVERSARIAL: account_id only exists in tickets.json, not accounts.json (documented data gap). Must raise AccountNotFoundError gracefully, not crash with a KeyError or hallucinate an account.",
+      "adversarial": true,
+      "passed": true,
+      "quality_score": 1.0,
+      "notes": [
+        "PASS: expected AccountNotFoundError, got AccountNotFoundError"
+      ],
+      "judge": null,
+      "elapsed_sec": 0.0,
+      "error": "AccountNotFoundError: No account record found for 'ACC-9327'. This account_id may only exist in tickets.json (a known data gap) \u2014 cannot generate a brief without account context."
+    },
+    {
+      "id": "brief_05_determinism",
+      "description": "Run the same account twice at temperature=0 and check the churn flag and risk count are stable (structural determinism check, no LLM-judge needed).",
+      "adversarial": false,
+      "passed": true,
+      "quality_score": 1.0,
+      "notes": [
+        "PASS: run1 churn=True risks=0 vs run2 churn=True risks=0",
+        "PASS: all risks have a non-empty justification (0 missing)"
+      ],
+      "judge": null,
+      "elapsed_sec": 0.0,
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "subject": "Production pipeline down - SCHEMA_MISMATCH flooding logs",
+  "body": "Hi team, our DataBridge Pro pipeline for the orders stream has been throwing SCHEMA_MISMATCH errors since 2am and has completely stopped processing. This is production and affects roughly 80 users across two teams. We have not changed our schema on our end. Please help urgently, we are on the Enterprise plan.",
+  "plan_tier": "Enterprise",
+  "product": "DataBridge Pro"
+}
